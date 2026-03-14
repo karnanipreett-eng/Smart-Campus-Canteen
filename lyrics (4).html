@@ -1,0 +1,3180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSEC Canteen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f7f1e7;
+      --surface: #fffaf2;
+      --card: #ffffff;
+      --border: #e5d7c3;
+      --accent: #b56a2d;
+      --accent-dim: #8f5221;
+      --text: #2c1d12;
+      --muted: #7a6a5f;
+      --veg: #3f9b52;
+      --nonveg: #c84b4b;
+      --danger: #d94444;
+      --success: #2e9f62;
+      --warning: #d08a1d;
+      --info: #4b7bec;
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(95, 62, 32, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .container {
+      width: min(1240px, 92%);
+      margin: 0 auto;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(247, 241, 231, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .logo-sub {
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link-btn,
+    .cart-btn,
+    .primary-btn,
+    .secondary-btn,
+    .danger-btn,
+    .ghost-btn,
+    .role-btn,
+    .qty-btn,
+    .scan-btn {
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    .nav-link-btn,
+    .secondary-btn,
+    .ghost-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      text-decoration: none;
+    }
+
+    .nav-link-btn:hover,
+    .secondary-btn:hover,
+    .ghost-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cart-btn,
+    .primary-btn,
+    .role-btn,
+    .scan-btn {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 18px;
+    }
+
+    .cart-btn:hover,
+    .primary-btn:hover,
+    .role-btn:hover,
+    .scan-btn:hover {
+      background: var(--accent-dim);
+      transform: translateY(-1px);
+    }
+
+    .danger-btn {
+      background: #fff1f1;
+      color: var(--danger);
+      border: 1px solid #f0c5c5;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .primary-btn.small,
+    .secondary-btn.small,
+    .ghost-btn.small,
+    .danger-btn.small,
+    .scan-btn.small {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+
+    .cart-count {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      padding: 0 6px;
+      font-weight: 700;
+    }
+
+    .hero {
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at top right, rgba(181,106,45,0.12), transparent 32%),
+        linear-gradient(180deg, #fcf7f0 0%, #f7f1e7 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .hero-label {
+      color: var(--accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.06;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 650px;
+      font-size: 1rem;
+    }
+
+    .hero-card,
+    .panel,
+    .card,
+    .login-card,
+    .metric-card,
+    .order-card,
+    .dashboard-card,
+    .success-card,
+    .welcome-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 22px;
+    }
+
+    .hero-card h3,
+    .panel-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .hero-bullets {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .section {
+      padding: 34px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+    }
+
+    .divider {
+      height: 1px;
+      flex: 1;
+      background: var(--border);
+      min-width: 60px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+
+    .badge.special {
+      background: #fff0df;
+      color: var(--accent);
+      border-color: #efcfaa;
+    }
+
+    .badge.available {
+      background: #eaf9f0;
+      color: var(--success);
+      border-color: #c2e6cf;
+    }
+
+    .badge.low {
+      background: #fff3da;
+      color: var(--warning);
+      border-color: #f1d29b;
+    }
+
+    .badge.out {
+      background: #fdeaea;
+      color: var(--danger);
+      border-color: #efc0c0;
+    }
+
+    .badge.preparing {
+      background: #fff3da;
+      color: var(--warning);
+      border-color: #f1d29b;
+    }
+
+    .badge.ready {
+      background: #e8fff1;
+      color: var(--success);
+      border-color: #bfe8cf;
+    }
+
+    .badge.completed {
+      background: #eaf3ff;
+      color: var(--info);
+      border-color: #c5d9fb;
+    }
+
+    .badge.unavailable {
+      background: #fdeaea;
+      color: var(--danger);
+      border-color: #efc0c0;
+    }
+
+    .welcome-wrap,
+    .login-wrap {
+      display: grid;
+      place-items: center;
+      min-height: calc(100vh - 74px);
+      padding: 42px 0;
+    }
+
+    .welcome-card,
+    .login-card {
+      width: min(980px, 100%);
+      padding: 32px;
+    }
+
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .welcome-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    .welcome-title span {
+      color: var(--accent);
+    }
+
+    .welcome-text {
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      transition: 0.25s ease;
+    }
+
+    .role-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .role-card h3 {
+      font-family: 'Playfair Display', serif;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .role-card p {
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+
+    .login-card {
+      width: min(520px, 100%);
+    }
+
+    .login-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .login-sub {
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .demo-box {
+      margin-top: 18px;
+      background: #fff8ee;
+      border: 1px dashed #ddc29d;
+      border-radius: 14px;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .menu-grid,
+    .specials-grid,
+    .orders-grid,
+    .dashboard-grid,
+    .summary-grid,
+    .popular-grid,
+    .canteen-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .specials-grid {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .popular-grid {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+
+    .menu-grid {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+
+    .orders-grid,
+    .dashboard-grid {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .canteen-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .canteen-pill {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      transition: 0.2s ease;
+      text-align: center;
+    }
+
+    .canteen-pill.active,
+    .canteen-pill:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .filter-area {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn,
+    .diet-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .diet-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      overflow: hidden;
+    }
+
+    .menu-card {
+      display: flex;
+      flex-direction: column;
+      transition: 0.25s ease;
+      position: relative;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .menu-card.bump {
+      animation: bump 0.45s ease;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 190px;
+      overflow: hidden;
+      background: #f5ede2;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .special-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .canteen-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(44, 29, 18, 0.84);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .veg-dot,
+    .nonveg-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 2px solid;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .veg-dot {
+      border-color: var(--veg);
+    }
+
+    .veg-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--veg);
+    }
+
+    .nonveg-dot {
+      border-color: var(--nonveg);
+    }
+
+    .nonveg-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--nonveg);
+    }
+
+    .category-tag {
+      font-size: 0.74rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .price {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
+    .card-desc,
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .stock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .cart-panel {
+      position: sticky;
+      top: 92px;
+      display: grid;
+      gap: 16px;
+      transition: transform 0.25s ease;
+    }
+
+    .cart-panel.slide-in {
+      animation: slideUp 0.35s ease;
+    }
+
+    .cart-body {
+      display: grid;
+      gap: 12px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .cart-empty,
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: #fffdf9;
+    }
+
+    .cart-item {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      animation: fadeIn 0.28s ease;
+    }
+
+    .cart-item-top {
+      display: grid;
+      grid-template-columns: 58px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .cart-item-img {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #efe4d7;
+    }
+
+    .cart-item-name {
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cart-item-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cart-item-subtotal {
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .cart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .qty-value {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .cart-summary {
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .grand-total {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .pickup-row,
+    .coupon-row,
+    .form-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .pickup-row label,
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .select,
+    .input,
+    .textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .select:focus,
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(181,106,45,0.12);
+    }
+
+    .coupon-inline {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .menu-admin-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1080px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-thumb {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #efe4d7;
+    }
+
+    .metric-card,
+    .order-card,
+    .dashboard-card,
+    .success-card {
+      padding: 16px;
+    }
+
+    .metric-card h3 {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .metric-card p {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sub-metric {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .order-card,
+    .dashboard-card {
+      animation: fadeIn 0.35s ease;
+    }
+
+    .order-card.status-updated,
+    .dashboard-card.status-updated {
+      animation: pulseGlow 0.8s ease;
+    }
+
+    .order-card-header,
+    .dashboard-card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .order-id {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .order-time {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .order-items-list {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 10px 0;
+    }
+
+    .order-meta-grid {
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .countdown {
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    .countdown.done {
+      color: var(--success);
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .success-card {
+      display: none;
+      gap: 10px;
+      margin-top: 12px;
+      background: #f4fff8;
+      border-color: #cfead9;
+      animation: popIn 0.35s ease;
+    }
+
+    .success-card.show {
+      display: grid;
+    }
+
+    .qr-box {
+      width: 150px;
+      height: 150px;
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .qr-box canvas,
+    .qr-box img {
+      max-width: 100%;
+      max-height: 100%;
+      padding: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: 0.28s ease;
+      z-index: 500;
+      max-width: 360px;
+      font-weight: 700;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .footer {
+      padding: 28px 0 34px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .footer strong {
+      color: var(--accent);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 rgba(181,106,45,0); }
+      50% { box-shadow: 0 0 0 6px rgba(181,106,45,0.12); }
+      100% { box-shadow: var(--shadow); }
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .layout-grid,
+      .welcome-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .role-grid,
+      .form-grid,
+      .coupon-inline {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-item-top {
+        grid-template-columns: 52px 1fr;
+      }
+
+      .cart-item-subtotal {
+        grid-column: 2 / 3;
+      }
+
+      .section-header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <!-- WELCOME SCREEN -->
+  <section class="screen active" id="welcomeScreen">
+    <nav class="navbar">
+      <div class="container navbar-inner">
+        <div class="logo-wrap">
+          <div class="logo-icon">🍱</div>
+          <div>
+            <div class="logo-text">TSEC <span>Canteen</span></div>
+            <div class="logo-sub">Thadomal Shahani Engineering College</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container welcome-wrap">
+      <div class="welcome-card">
+        <div class="welcome-grid">
+          <div>
+            <p class="hero-label">Smart Food Pre-Order Portal</p>
+            <h1 class="welcome-title">Fresh food for <span>fast campus life.</span></h1>
+            <p class="welcome-text">
+              Welcome to the TSEC Smart Canteen system. Browse canteen-wise menus, place pre-orders,
+              apply coupons, track stock, view popular dishes, generate QR pickup codes, and manage the
+              entire operation through the admin dashboard.
+            </p>
+
+            <div class="role-grid">
+              <div class="role-card">
+                <h3>Student Login</h3>
+                <p>Browse food items, select canteens, add to cart, apply coupon codes, place pre-orders, and track pickup status.</p>
+                <button class="role-btn" type="button" onclick="openLogin('student')">Continue as Student</button>
+              </div>
+
+              <div class="role-card">
+                <h3>Admin Login</h3>
+                <p>Manage stock, update orders, verify QR pickup, view revenue summaries, and monitor each canteen dashboard.</p>
+                <button class="role-btn" type="button" onclick="openLogin('admin')">Continue as Admin</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <h3>Included in this version</h3>
+            <div class="hero-bullets">
+              <div>• Student and admin login flow in one HTML file</div>
+              <div>• Multi-canteen filtering and segmented dashboards</div>
+              <div>• Real-time stock simulation with low stock indicators</div>
+              <div>• Coupon and discount calculation system</div>
+              <div>• Popular item recommendation engine</div>
+              <div>• QR code based pickup completion simulation</div>
+              <div>• Smooth cart and status animations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN SCREEN -->
+  <section class="screen" id="loginScreen">
+    <nav class="navbar">
+      <div class="container navbar-inner">
+        <div class="logo-wrap">
+          <div class="logo-icon">🔐</div>
+          <div>
+            <div class="logo-text">TSEC <span>Login</span></div>
+            <div class="logo-sub">Secure access panel</div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button class="nav-link-btn" type="button" onclick="goToScreen('welcomeScreen')">← Back</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container login-wrap">
+      <div class="login-card">
+        <h2 class="login-title" id="loginTitle">Student Login</h2>
+        <p class="login-sub" id="loginSubtitle">Enter your credentials to continue.</p>
+
+        <form id="loginForm" class="form-grid">
+          <div class="form-group full">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" class="input" type="text" placeholder="Enter username" />
+          </div>
+
+          <div class="form-group full">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" class="input" type="password" placeholder="Enter password" />
+          </div>
+
+          <div class="form-group full" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="primary-btn" type="submit">Login</button>
+            <button class="secondary-btn" type="button" onclick="goToScreen('welcomeScreen')">Cancel</button>
+          </div>
+        </form>
+
+        <div class="demo-box" id="demoCredentialsBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENT SCREEN -->
+  <section class="screen" id="studentScreen">
+    <nav class="navbar">
+      <div class="container navbar-inner">
+        <div class="logo-wrap">
+          <div class="logo-icon">🎓</div>
+          <div>
+            <div class="logo-text">TSEC <span>Canteen</span></div>
+            <div class="logo-sub">Student Ordering Portal</div>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <a class="nav-link-btn" href="#studentPopularSection">Popular</a>
+          <a class="nav-link-btn" href="#activeOrdersSection">Track Orders</a>
+          <button class="cart-btn" type="button" onclick="document.getElementById('cartPanel').scrollIntoView({ behavior: 'smooth', block: 'start' })">
+            🛒 Cart
+            <span class="cart-count" id="cartCount">0</span>
+          </button>
+          <button class="nav-link-btn" type="button" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-label">Student Pre-Order Panel</p>
+          <h1>Campus food from <em>your favorite counters.</em></h1>
+          <p>
+            Pick a canteen, explore specials, check stock availability, apply discount coupons,
+            place your order, and get a QR pickup code instantly.
+          </p>
+        </div>
+
+        <div class="hero-card">
+          <h3>Quick instructions</h3>
+          <div class="hero-bullets">
+            <div>• Select a canteen first to filter the menu</div>
+            <div>• Watch the stock badge for low stock items</div>
+            <div>• Apply coupons before placing order</div>
+            <div>• QR is generated after confirmation</div>
+            <div>• Completed orders are marked after admin verification</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section">
+        <div class="section-header">
+          <h2>Select Canteen</h2>
+          <div class="divider"></div>
+        </div>
+        <div class="canteen-grid" id="studentCanteenFilters"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <h2>Today's Special</h2>
+          <span class="badge special">⭐ Fresh Picks</span>
+          <div class="divider"></div>
+        </div>
+        <div class="specials-grid" id="specialsGrid"></div>
+      </section>
+
+      <section class="section" id="studentPopularSection">
+        <div class="section-header">
+          <h2>⭐ Popular Items</h2>
+          <div class="divider"></div>
+        </div>
+        <p class="section-note">Top ordered dishes update automatically from real order history.</p>
+        <div class="popular-grid" id="popularItemsGrid"></div>
+      </section>
+
+      <section class="section" id="studentSection">
+        <div class="layout-grid">
+          <div>
+            <div class="section-header">
+              <h2 id="menuHeading">Full Menu</h2>
+              <div class="divider"></div>
+            </div>
+
+            <div class="filter-area">
+              <div class="filter-group" id="catFilters">
+                <button class="filter-btn active" data-cat="all" type="button">All Items</button>
+                <button class="filter-btn" data-cat="snack" type="button">Snacks</button>
+                <button class="filter-btn" data-cat="main-course" type="button">Main Course</button>
+                <button class="filter-btn" data-cat="drink" type="button">Drinks</button>
+                <button class="filter-btn" data-cat="dessert" type="button">Desserts</button>
+              </div>
+
+              <div class="filter-group" id="dietFilters">
+                <button class="diet-btn active" data-diet="all" type="button">All</button>
+                <button class="diet-btn" data-diet="veg" type="button">Veg</button>
+                <button class="diet-btn" data-diet="non-veg" type="button">Non-Veg</button>
+              </div>
+            </div>
+
+            <div class="menu-grid" id="menuGrid"></div>
+          </div>
+
+          <aside class="cart-panel" id="cartPanel">
+            <div class="panel">
+              <h3 class="panel-title">Your Cart</h3>
+              <div class="cart-body" id="cartBody"></div>
+
+              <div class="cart-summary">
+                <div class="summary-row">
+                  <span>Total Items</span>
+                  <strong id="cartItemsCount">0</strong>
+                </div>
+
+                <div class="summary-row">
+                  <span>Subtotal</span>
+                  <strong id="cartSubtotal">₹0</strong>
+                </div>
+
+                <div class="summary-row">
+                  <span>Service Fee</span>
+                  <strong id="serviceFeeValue">₹20</strong>
+                </div>
+
+                <div class="summary-row">
+                  <span>Discount</span>
+                  <strong id="cartDiscount">- ₹0</strong>
+                </div>
+
+                <div class="summary-row grand-total">
+                  <span>Final Total</span>
+                  <span id="cartTotal">₹0</span>
+                </div>
+
+                <div class="coupon-row">
+                  <label for="couponCode">Coupon Code</label>
+                  <div class="coupon-inline">
+                    <input id="couponCode" class="input" type="text" placeholder="Try CANTEEN10 / STUDENT20 / FREEDEL" />
+                    <button class="secondary-btn" type="button" onclick="applyCoupon()">Apply</button>
+                  </div>
+                  <div class="muted" id="couponStatusText">No coupon applied.</div>
+                </div>
+
+                <div class="pickup-row">
+                  <label for="pickupSlot">Pickup Time Slot</label>
+                  <select id="pickupSlot" class="select">
+                    <option value="">Select pickup slot</option>
+                    <option value="10:00 AM - 10:15 AM">10:00 AM - 10:15 AM</option>
+                    <option value="11:00 AM - 11:15 AM">11:00 AM - 11:15 AM</option>
+                    <option value="12:00 PM - 12:15 PM">12:00 PM - 12:15 PM</option>
+                    <option value="01:00 PM - 01:15 PM">01:00 PM - 01:15 PM</option>
+                    <option value="02:00 PM - 02:15 PM">02:00 PM - 02:15 PM</option>
+                    <option value="03:00 PM - 03:15 PM">03:00 PM - 03:15 PM</option>
+                  </select>
+                </div>
+
+                <button class="primary-btn" id="placeOrderBtn" type="button">Place Pre-Order</button>
+              </div>
+
+              <div class="success-card" id="orderSuccessCard"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="activeOrdersSection">
+        <div class="section-header">
+          <h2>Track Your Orders</h2>
+          <div class="divider"></div>
+        </div>
+        <p class="section-note">Your orders move from Preparing → Ready → Completed. Admin pickup verification marks orders as completed.</p>
+        <div class="orders-grid" id="activeOrdersGrid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Made with ❤️ for <strong>TSEC Canteen</strong> — Eat well, code well.
+    </footer>
+  </section>
+
+  <!-- ADMIN SCREEN -->
+  <section class="screen" id="adminScreen">
+    <nav class="navbar">
+      <div class="container navbar-inner">
+        <div class="logo-wrap">
+          <div class="logo-icon">🛠️</div>
+          <div>
+            <div class="logo-text">TSEC <span>Admin</span></div>
+            <div class="logo-sub">Smart Canteen Control Center</div>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <a class="nav-link-btn" href="#adminOrdersSection">Orders</a>
+          <a class="nav-link-btn" href="#adminMenuSection">Manage Menu</a>
+          <button class="nav-link-btn" type="button" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-label">Admin Dashboard</p>
+          <h1>Control every <em>counter, stock, and order.</em></h1>
+          <p>
+            Manage menu items by canteen, track revenue, inspect popular dishes, update order status,
+            and simulate QR pickup completion directly from the dashboard.
+          </p>
+        </div>
+
+        <div class="hero-card">
+          <h3>Dashboard modules</h3>
+          <div class="hero-bullets">
+            <div>• Canteen-wise menu management</div>
+            <div>• Real-time inventory monitoring</div>
+            <div>• Sales and revenue summary</div>
+            <div>• Preparing, ready, and completed order panels</div>
+            <div>• QR pickup verification simulation</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section">
+        <div class="section-header">
+          <h2>Choose Admin Dashboard Canteen</h2>
+          <div class="divider"></div>
+        </div>
+        <div class="canteen-grid" id="adminCanteenFilters"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <h2>Sales & Revenue Summary</h2>
+          <div class="divider"></div>
+        </div>
+        <div class="summary-grid" id="salesSummaryGrid"></div>
+      </section>
+
+      <section class="section" id="adminMenuSection">
+        <div class="section-header">
+          <h2>Admin Menu Management</h2>
+          <div class="divider"></div>
+        </div>
+
+        <div class="admin-layout">
+          <div class="panel">
+            <h3 class="panel-title" id="adminFormTitle">Add Menu Item</h3>
+
+            <form id="adminMenuForm" class="form-grid">
+              <input type="hidden" id="editItemId" />
+
+              <div class="form-group">
+                <label for="itemName">Item Name</label>
+                <input id="itemName" class="input" type="text" placeholder="Enter food name" />
+              </div>
+
+              <div class="form-group">
+                <label for="itemPrice">Price</label>
+                <input id="itemPrice" class="input" type="number" min="1" step="1" placeholder="Enter price" />
+              </div>
+
+              <div class="form-group">
+                <label for="itemCategory">Category</label>
+                <select id="itemCategory" class="select">
+                  <option value="">Select category</option>
+                  <option value="snack">Snack</option>
+                  <option value="main-course">Main Course</option>
+                  <option value="drink">Drink</option>
+                  <option value="dessert">Dessert</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="itemType">Food Type</label>
+                <select id="itemType" class="select">
+                  <option value="">Select type</option>
+                  <option value="veg">Veg</option>
+                  <option value="non-veg">Non-Veg</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="itemCanteen">Canteen</label>
+                <select id="itemCanteen" class="select"></select>
+              </div>
+
+              <div class="form-group">
+                <label for="itemStock">Stock</label>
+                <input id="itemStock" class="input" type="number" min="0" step="1" placeholder="Enter stock quantity" />
+              </div>
+
+              <div class="form-group full">
+                <label for="itemImage">Image URL</label>
+                <input id="itemImage" class="input" type="text" placeholder="Paste image URL" />
+              </div>
+
+              <div class="form-group full">
+                <label for="itemDescription">Description</label>
+                <textarea id="itemDescription" class="textarea" rows="3" placeholder="Enter description"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="itemSpecial">Today's Special</label>
+                <select id="itemSpecial" class="select">
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="itemAvailable">Availability</label>
+                <select id="itemAvailable" class="select">
+                  <option value="true">Available</option>
+                  <option value="false">Unavailable</option>
+                </select>
+              </div>
+
+              <div class="form-group full" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="primary-btn">Save Item</button>
+                <button type="button" class="secondary-btn" id="cancelEditBtn">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Manage Menu</h3>
+            <p class="section-note">Items shown here follow the selected admin canteen filter.</p>
+            <div class="menu-admin-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Canteen</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Special</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminMenuTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="adminOrdersSection">
+        <div class="section-header">
+          <h2>Live Orders Dashboard</h2>
+          <div class="divider"></div>
+        </div>
+        <p class="section-note">Preparing orders can be marked ready. Ready orders can be completed through QR pickup simulation.</p>
+
+        <div class="panel" style="margin-bottom:22px;">
+          <h3 class="panel-title">QR Pickup Verification</h3>
+          <div class="coupon-inline">
+            <input id="scanOrderIdInput" class="input" type="text" placeholder="Enter order ID to simulate QR scan" />
+            <button class="scan-btn" type="button" onclick="completeOrderByScan()">Complete Pickup</button>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-top:10px;">
+          <h2 style="font-size:1.2rem;">Preparing Orders</h2>
+          <div class="divider"></div>
+        </div>
+        <div class="dashboard-grid" id="activeDashboardGrid"></div>
+
+        <div class="section-header" style="margin-top:24px;">
+          <h2 style="font-size:1.2rem;">Ready Orders</h2>
+          <div class="divider"></div>
+        </div>
+        <div class="dashboard-grid" id="readyDashboardGrid"></div>
+
+        <div class="section-header" style="margin-top:24px;">
+          <h2 style="font-size:1.2rem;">Completed Orders</h2>
+          <div class="divider"></div>
+        </div>
+        <div class="dashboard-grid" id="completedDashboardGrid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      TSEC Admin Suite — <strong>Inventory, orders, analytics.</strong>
+    </footer>
+  </section>
+
+  <script>
+    const STORAGE_KEYS = {
+      menu: 'tsec_menu_data_v2',
+      cart: 'tsec_cart_data_v2',
+      orders: 'tsec_orders_data_v2',
+      orderHistory: 'tsec_order_history_v2',
+      session: 'tsec_session_v2',
+      coupon: 'tsec_coupon_v2'
+    };
+
+    const ORDER_PREP_MINUTES = 15;
+    const LOW_STOCK_THRESHOLD = 5;
+    const SERVICE_FEE = 20;
+
+    const CANTEENS = [
+      'All Canteens',
+      'Main Cafeteria',
+      'Snack Bar',
+      'Beverage Counter',
+      'Dessert Station'
+    ];
+
+    const LOGIN_CREDENTIALS = {
+      student: { username: 'student', password: 'student123' },
+      admin: { username: 'admin', password: 'admin123' }
+    };
+
+    const COUPONS = {
+      CANTEEN10: { code: 'CANTEEN10', type: 'percent', value: 10, label: '10% off' },
+      STUDENT20: { code: 'STUDENT20', type: 'percent', value: 20, label: '20% off' },
+      FREEDEL: { code: 'FREEDEL', type: 'serviceFee', value: 100, label: 'Free service fee' }
+    };
+
+    let menu = [];
+    let cart = [];
+    let orders = [];
+    let orderHistory = [];
+    let activeCategory = 'all';
+    let activeDiet = 'all';
+    let activeStudentCanteen = 'All Canteens';
+    let activeAdminCanteen = 'All Canteens';
+    let currentLoginRole = 'student';
+    let appliedCoupon = null;
+    let countdownInterval = null;
+
+    const fallbackSVG = `data:image/svg+xml;utf8,
+      <svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'>
+        <rect width='800' height='500' fill='%23f3e8d9'/>
+        <text x='50%25' y='44%25' text-anchor='middle' fill='%23b56a2d' font-size='42' font-family='Arial'>TSEC Canteen</text>
+        <text x='50%25' y='56%25' text-anchor='middle' fill='%236b5c50' font-size='24' font-family='Arial'>Image not available</text>
+      </svg>`;
+
+    const DEFAULT_MENU = [
+      {
+        id: 1,
+        name: 'Paneer Tikka',
+        price: 249,
+        description: 'Smoky cottage cheese cubes marinated in spiced yogurt and grilled until perfectly charred.',
+        category: 'snack',
+        canteen: 'Main Cafeteria',
+        image: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: true,
+        available: true,
+        stock: 18,
+        orderCount: 0
+      },
+      {
+        id: 2,
+        name: 'Chicken Wings',
+        price: 349,
+        description: 'Crispy buffalo wings tossed in tangy sauce and served hot.',
+        category: 'snack',
+        canteen: 'Snack Bar',
+        image: 'https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'non-veg',
+        isSpecial: true,
+        available: true,
+        stock: 12,
+        orderCount: 0
+      },
+      {
+        id: 3,
+        name: 'Butter Chicken',
+        price: 399,
+        description: 'Tender chicken in a rich, creamy tomato butter gravy.',
+        category: 'main-course',
+        canteen: 'Main Cafeteria',
+        image: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'non-veg',
+        isSpecial: true,
+        available: true,
+        stock: 14,
+        orderCount: 0
+      },
+      {
+        id: 4,
+        name: 'Mango Lassi',
+        price: 129,
+        description: 'Chilled blended yogurt with mango pulp and a hint of cardamom.',
+        category: 'drink',
+        canteen: 'Beverage Counter',
+        image: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: false,
+        available: true,
+        stock: 20,
+        orderCount: 0
+      },
+      {
+        id: 5,
+        name: 'Gulab Jamun',
+        price: 99,
+        description: 'Soft milk-solid dumplings soaked in warm rose-flavored sugar syrup.',
+        category: 'dessert',
+        canteen: 'Dessert Station',
+        image: 'https://upload.wikimedia.org/wikipedia/commons/4/4a/Gulab_jamun_%28Garmagaram%29.jpg',
+        vegOrNonVeg: 'veg',
+        isSpecial: true,
+        available: true,
+        stock: 25,
+        orderCount: 0
+      },
+      {
+        id: 6,
+        name: 'Veg Spring Rolls',
+        price: 179,
+        description: 'Golden crispy rolls stuffed with seasoned vegetables and noodles.',
+        category: 'snack',
+        canteen: 'Snack Bar',
+        image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: false,
+        available: true,
+        stock: 10,
+        orderCount: 0
+      },
+      {
+        id: 7,
+        name: 'Dal Makhani',
+        price: 299,
+        description: 'Slow-cooked black lentils finished with cream and butter.',
+        category: 'main-course',
+        canteen: 'Main Cafeteria',
+        image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: false,
+        available: true,
+        stock: 7,
+        orderCount: 0
+      },
+      {
+        id: 8,
+        name: 'Cold Coffee',
+        price: 149,
+        description: 'Rich coffee blended with chilled milk and ice cream.',
+        category: 'drink',
+        canteen: 'Beverage Counter',
+        image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: false,
+        available: true,
+        stock: 22,
+        orderCount: 0
+      },
+      {
+        id: 9,
+        name: 'Chocolate Lava Cake',
+        price: 199,
+        description: 'Warm chocolate cake with a gooey molten center.',
+        category: 'dessert',
+        canteen: 'Dessert Station',
+        image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: true,
+        available: true,
+        stock: 6,
+        orderCount: 0
+      },
+      {
+        id: 10,
+        name: 'Seekh Kebab',
+        price: 329,
+        description: 'Charcoal grilled minced meat skewers served with mint chutney.',
+        category: 'snack',
+        canteen: 'Snack Bar',
+        image: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'non-veg',
+        isSpecial: false,
+        available: true,
+        stock: 8,
+        orderCount: 0
+      },
+      {
+        id: 11,
+        name: 'Palak Paneer',
+        price: 319,
+        description: 'Paneer cubes cooked in a creamy spinach gravy.',
+        category: 'main-course',
+        canteen: 'Main Cafeteria',
+        image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: false,
+        available: true,
+        stock: 9,
+        orderCount: 0
+      },
+      {
+        id: 12,
+        name: 'Fresh Lime Soda',
+        price: 89,
+        description: 'Refreshing sparkling fresh lime cooler.',
+        category: 'drink',
+        canteen: 'Beverage Counter',
+        image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80',
+        vegOrNonVeg: 'veg',
+        isSpecial: false,
+        available: true,
+        stock: 16,
+        orderCount: 0
+      }
+    ];
+
+    function saveToStorage(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function loadFromStorage(key, defaultValue) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return defaultValue;
+        const parsed = JSON.parse(raw);
+        return parsed ?? defaultValue;
+      } catch (error) {
+        return defaultValue;
+      }
+    }
+
+    function formatCurrency(amount) {
+      return `₹${Number(amount || 0).toFixed(0)}`;
+    }
+
+    function formatDateTime(dateValue) {
+      const date = new Date(dateValue);
+      return date.toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+    }
+
+    function getCategoryLabel(category) {
+      const map = {
+        snack: 'Snacks',
+        'main-course': 'Main Course',
+        drink: 'Drinks',
+        dessert: 'Desserts'
+      };
+      return map[category] || category;
+    }
+
+    function getSafeImageMarkup(item, className = '') {
+      return `<img class="${className}" src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSVG}'" />`;
+    }
+
+    function generateUniqueIdNumber(list) {
+      return list.length ? Math.max(...list.map(item => Number(item.id) || 0)) + 1 : 1;
+    }
+
+    function generateOrderId() {
+      return `ORD-${Date.now().toString().slice(-8)}-${Math.floor(Math.random() * 900 + 100)}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function goToScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function saveSession(role) {
+      saveToStorage(STORAGE_KEYS.session, { role });
+    }
+
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function logout() {
+      clearSession();
+      currentLoginRole = 'student';
+      goToScreen('welcomeScreen');
+      showToast('Logged out successfully');
+    }
+
+    function openLogin(role) {
+      currentLoginRole = role;
+      document.getElementById('loginTitle').textContent = role === 'student' ? 'Student Login' : 'Admin Login';
+      document.getElementById('loginSubtitle').textContent =
+        role === 'student'
+          ? 'Enter your student credentials to access the canteen menu.'
+          : 'Enter your admin credentials to access the control panel.';
+
+      document.getElementById('demoCredentialsBox').innerHTML =
+        role === 'student'
+          ? `<strong>Demo Student Login</strong><br>Username: <strong>student</strong><br>Password: <strong>student123</strong>`
+          : `<strong>Demo Admin Login</strong><br>Username: <strong>admin</strong><br>Password: <strong>admin123</strong>`;
+
+      document.getElementById('loginForm').reset();
+      goToScreen('loginScreen');
+    }
+
+    function initializeAppData() {
+      menu = loadFromStorage(STORAGE_KEYS.menu, DEFAULT_MENU).map(item => ({
+        ...item,
+        stock: Number(item.stock ?? 0),
+        orderCount: Number(item.orderCount ?? 0),
+        available: item.stock > 0 ? item.available !== false : false,
+        canteen: item.canteen || 'Main Cafeteria'
+      }));
+
+      cart = loadFromStorage(STORAGE_KEYS.cart, []);
+      orders = loadFromStorage(STORAGE_KEYS.orders, []);
+      orderHistory = loadFromStorage(STORAGE_KEYS.orderHistory, []);
+      appliedCoupon = loadFromStorage(STORAGE_KEYS.coupon, null);
+
+      syncMenuAvailability();
+      persistAll();
+    }
+
+    function persistAll() {
+      saveToStorage(STORAGE_KEYS.menu, menu);
+      saveToStorage(STORAGE_KEYS.cart, cart);
+      saveToStorage(STORAGE_KEYS.orders, orders);
+      saveToStorage(STORAGE_KEYS.orderHistory, orderHistory);
+      saveToStorage(STORAGE_KEYS.coupon, appliedCoupon);
+    }
+
+    function syncMenuAvailability() {
+      menu = menu.map(item => ({
+        ...item,
+        available: Number(item.stock) > 0 ? item.available !== false : false
+      }));
+    }
+
+    function getMenuItemById(itemId) {
+      return menu.find(item => Number(item.id) === Number(itemId));
+    }
+
+    function getCartItemCount() {
+      return cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
+    }
+
+    function getCartSubtotal() {
+      return cart.reduce((total, item) => total + Number(item.price) * Number(item.quantity), 0);
+    }
+
+    function getCouponDiscount(subtotal) {
+      if (!appliedCoupon) return 0;
+      const coupon = COUPONS[appliedCoupon];
+      if (!coupon) return 0;
+
+      if (coupon.type === 'percent') {
+        return Math.round((subtotal * coupon.value) / 100);
+      }
+
+      if (coupon.type === 'serviceFee') {
+        return SERVICE_FEE;
+      }
+
+      return 0;
+    }
+
+    function getServiceFee() {
+      if (appliedCoupon === 'FREEDEL') return 0;
+      return SERVICE_FEE;
+    }
+
+    function getFinalCartTotal() {
+      const subtotal = getCartSubtotal();
+      const discount = getCouponDiscount(subtotal);
+      const serviceFee = getServiceFee();
+      return Math.max(0, subtotal + serviceFee - discount);
+    }
+
+    function applyCoupon() {
+      const input = document.getElementById('couponCode');
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        appliedCoupon = null;
+        persistAll();
+        renderCart();
+        showToast('Coupon cleared');
+        return;
+      }
+
+      if (!COUPONS[code]) {
+        showToast('Invalid coupon code');
+        return;
+      }
+
+      appliedCoupon = code;
+      persistAll();
+      renderCart();
+      showToast(`${code} applied successfully`);
+    }
+
+    function getStockStatus(item) {
+      if (!item.available || item.stock <= 0) {
+        return { label: 'Out of Stock', className: 'out' };
+      }
+      if (item.stock <= LOW_STOCK_THRESHOLD) {
+        return { label: 'Low Stock', className: 'low' };
+      }
+      return { label: 'Available', className: 'available' };
+    }
+
+    function updateStock(itemId, quantityChange) {
+      menu = menu.map(item => {
+        if (Number(item.id) === Number(itemId)) {
+          const nextStock = Math.max(0, Number(item.stock) - Number(quantityChange));
+          return {
+            ...item,
+            stock: nextStock,
+            available: nextStock > 0
+          };
+        }
+        return item;
+      });
+      persistAll();
+    }
+
+    function restoreStock(itemId, quantityChange) {
+      menu = menu.map(item => {
+        if (Number(item.id) === Number(itemId)) {
+          const nextStock = Math.max(0, Number(item.stock) + Number(quantityChange));
+          return {
+            ...item,
+            stock: nextStock,
+            available: nextStock > 0
+          };
+        }
+        return item;
+      });
+      persistAll();
+    }
+
+    function increasePopularity(itemId, quantity) {
+      menu = menu.map(item => {
+        if (Number(item.id) === Number(itemId)) {
+          return { ...item, orderCount: Number(item.orderCount || 0) + Number(quantity) };
+        }
+        return item;
+      });
+      persistAll();
+    }
+
+    function getPopularItems() {
+      return [...menu]
+        .sort((a, b) => Number(b.orderCount || 0) - Number(a.orderCount || 0))
+        .slice(0, 5);
+    }
+
+    function filterMenuByCanteen(canteenName) {
+      activeStudentCanteen = canteenName;
+      renderStudentCanteenFilters();
+      renderSpecials();
+      renderMenu();
+      renderPopularItems();
+    }
+
+    function filterAdminByCanteen(canteenName) {
+      activeAdminCanteen = canteenName;
+      renderAdminCanteenFilters();
+      renderAdminMenuTable();
+      renderSalesSummary();
+      renderOrdersDashboard();
+    }
+
+    function getFilteredMenuItems() {
+      return menu.filter(item => {
+        const categoryMatch = activeCategory === 'all' ? true : item.category === activeCategory;
+        const dietMatch = activeDiet === 'all' ? true : item.vegOrNonVeg === activeDiet;
+        const canteenMatch = activeStudentCanteen === 'All Canteens' ? true : item.canteen === activeStudentCanteen;
+        return categoryMatch && dietMatch && canteenMatch;
+      });
+    }
+
+    function getCartQuantityByItemId(itemId) {
+      const item = cart.find(cartItem => Number(cartItem.id) === Number(itemId));
+      return item ? item.quantity : 0;
+    }
+
+    function animateAddedItem(itemId) {
+      const card = document.querySelector(`[data-menu-id="${itemId}"]`);
+      if (!card) return;
+      card.classList.remove('bump');
+      void card.offsetWidth;
+      card.classList.add('bump');
+    }
+
+    function animateOrderStatus(orderId) {
+      document.querySelectorAll(`[data-order-card="${orderId}"]`).forEach(card => {
+        card.classList.remove('status-updated');
+        void card.offsetWidth;
+        card.classList.add('status-updated');
+      });
+    }
+
+    function addToCart(itemId) {
+      const item = getMenuItemById(itemId);
+      if (!item || !item.available || item.stock <= 0) {
+        showToast('This item is out of stock.');
+        return;
+      }
+
+      const existingCartItem = cart.find(cartItem => Number(cartItem.id) === Number(itemId));
+      const currentQty = existingCartItem ? existingCartItem.quantity : 0;
+
+      if (currentQty >= item.stock) {
+        showToast(`Only ${item.stock} item(s) left in stock`);
+        return;
+      }
+
+      if (existingCartItem) {
+        existingCartItem.quantity += 1;
+      } else {
+        cart.push({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: 1,
+          image: item.image,
+          category: item.category,
+          available: item.available,
+          vegOrNonVeg: item.vegOrNonVeg,
+          canteen: item.canteen
+        });
+      }
+
+      persistAll();
+      renderCart();
+      renderMenu();
+      renderSpecials();
+      animateAddedItem(itemId);
+      document.getElementById('cartPanel').classList.remove('slide-in');
+      void document.getElementById('cartPanel').offsetWidth;
+      document.getElementById('cartPanel').classList.add('slide-in');
+      showToast(`${item.name} added to cart`);
+    }
+
+    function removeFromCart(itemId) {
+      const item = cart.find(cartItem => Number(cartItem.id) === Number(itemId));
+      cart = cart.filter(cartItem => Number(cartItem.id) !== Number(itemId));
+      persistAll();
+      renderCart();
+      renderMenu();
+      renderSpecials();
+      if (item) showToast(`${item.name} removed from cart`);
+    }
+
+    function updateCartQuantity(itemId, change) {
+      const item = cart.find(cartItem => Number(cartItem.id) === Number(itemId));
+      const menuItem = getMenuItemById(itemId);
+      if (!item || !menuItem) return;
+
+      if (change > 0 && item.quantity >= menuItem.stock) {
+        showToast(`Only ${menuItem.stock} item(s) left in stock`);
+        return;
+      }
+
+      item.quantity += change;
+
+      if (item.quantity <= 0) {
+        removeFromCart(itemId);
+        return;
+      }
+
+      persistAll();
+      renderCart();
+      renderMenu();
+      renderSpecials();
+    }
+
+    function renderCart() {
+      const cartBody = document.getElementById('cartBody');
+      const cartItemsCount = document.getElementById('cartItemsCount');
+      const cartSubtotal = document.getElementById('cartSubtotal');
+      const cartDiscount = document.getElementById('cartDiscount');
+      const cartTotal = document.getElementById('cartTotal');
+      const couponStatusText = document.getElementById('couponStatusText');
+      const serviceFeeValue = document.getElementById('serviceFeeValue');
+      const cartCount = document.getElementById('cartCount');
+
+      if (!cartBody) return;
+
+      cartBody.innerHTML = '';
+
+      if (!cart.length) {
+        cartBody.innerHTML = `
+          <div class="cart-empty">
+            <p>Your cart is empty.</p>
+            <p class="muted" style="margin-top: 6px;">Add items from the menu to place your pre-order.</p>
+          </div>
+        `;
+      } else {
+        cart.forEach(item => {
+          const cartItemEl = document.createElement('div');
+          cartItemEl.className = 'cart-item';
+          cartItemEl.innerHTML = `
+            <div class="cart-item-top">
+              ${getSafeImageMarkup(item, 'cart-item-img')}
+              <div>
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-meta">${item.canteen} • ${formatCurrency(item.price)} each</div>
+              </div>
+              <div class="cart-item-subtotal">${formatCurrency(item.price * item.quantity)}</div>
+            </div>
+
+            <div class="cart-controls">
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="updateCartQuantity(${item.id}, -1)">−</button>
+                <span class="qty-value">${item.quantity}</span>
+                <button type="button" class="qty-btn" onclick="updateCartQuantity(${item.id}, 1)">+</button>
+              </div>
+
+              <button type="button" class="danger-btn small" onclick="removeFromCart(${item.id})">Remove</button>
+            </div>
+          `;
+          cartBody.appendChild(cartItemEl);
+        });
+      }
+
+      const subtotal = getCartSubtotal();
+      const discount = getCouponDiscount(subtotal);
+      const finalTotal = getFinalCartTotal();
+      const serviceFee = getServiceFee();
+
+      cartItemsCount.textContent = getCartItemCount();
+      cartSubtotal.textContent = formatCurrency(subtotal);
+      cartDiscount.textContent = `- ${formatCurrency(discount)}`;
+      cartTotal.textContent = formatCurrency(finalTotal);
+      serviceFeeValue.textContent = formatCurrency(serviceFee);
+      cartCount.textContent = getCartItemCount();
+      document.getElementById('couponCode').value = appliedCoupon || '';
+
+      if (appliedCoupon && COUPONS[appliedCoupon]) {
+        couponStatusText.textContent = `Applied: ${appliedCoupon} (${COUPONS[appliedCoupon].label})`;
+      } else {
+        couponStatusText.textContent = 'No coupon applied.';
+      }
+    }
+
+    function buildMenuCard(item) {
+      const dotClass = item.vegOrNonVeg === 'veg' ? 'veg-dot' : 'nonveg-dot';
+      const quantityInCart = getCartQuantityByItemId(item.id);
+      const stockStatus = getStockStatus(item);
+
+      return `
+        <div class="card menu-card" data-menu-id="${item.id}">
+          <div class="card-img-wrap">
+            ${getSafeImageMarkup(item)}
+            ${item.isSpecial ? `<span class="special-badge">Special</span>` : ''}
+            <span class="canteen-badge">${item.canteen}</span>
+          </div>
+
+          <div class="card-body">
+            <div class="card-meta">
+              <div class="card-top-row">
+                <span class="${dotClass}"></span>
+                <span class="category-tag">${getCategoryLabel(item.category)}</span>
+              </div>
+              <span class="price">${formatCurrency(item.price)}</span>
+            </div>
+
+            <h3 class="card-name">${item.name}</h3>
+            <p class="card-desc">${item.description}</p>
+
+            <div class="stock-row">
+              <span class="badge ${stockStatus.className}">${stockStatus.label}</span>
+              <span class="muted">Stock: ${item.stock}</span>
+            </div>
+
+            <div class="stock-row">
+              <span class="muted">Ordered ${item.orderCount || 0} time(s)</span>
+            </div>
+
+            <div class="card-actions">
+              <button class="primary-btn" type="button" onclick="addToCart(${item.id})" ${!item.available ? 'disabled' : ''}>
+                ${item.available ? (quantityInCart ? `Added (${quantityInCart})` : '+ Add to Cart') : 'Out of Stock'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpecials() {
+      const specialsGrid = document.getElementById('specialsGrid');
+      if (!specialsGrid) return;
+
+      const specialItems = menu.filter(item => {
+        const canteenMatch = activeStudentCanteen === 'All Canteens' ? true : item.canteen === activeStudentCanteen;
+        return item.isSpecial && canteenMatch;
+      });
+
+      specialsGrid.innerHTML = specialItems.length
+        ? specialItems.map(buildMenuCard).join('')
+        : `<div class="empty-state">No specials available for this canteen.</div>`;
+    }
+
+    function renderPopularItems() {
+      const grid = document.getElementById('popularItemsGrid');
+      if (!grid) return;
+
+      let items = getPopularItems();
+      if (activeStudentCanteen !== 'All Canteens') {
+        items = items.filter(item => item.canteen === activeStudentCanteen);
+      }
+
+      grid.innerHTML = items.length
+        ? items.map(buildMenuCard).join('')
+        : `<div class="empty-state">Popular items will appear after orders are placed.</div>`;
+    }
+
+    function renderMenu() {
+      const menuGrid = document.getElementById('menuGrid');
+      const menuHeading = document.getElementById('menuHeading');
+      if (!menuGrid || !menuHeading) return;
+
+      const filteredItems = getFilteredMenuItems();
+
+      const headingBase = {
+        all: 'Full Menu',
+        snack: 'Snacks',
+        'main-course': 'Main Course',
+        drink: 'Drinks',
+        dessert: 'Desserts'
+      };
+
+      menuHeading.textContent =
+        activeStudentCanteen === 'All Canteens'
+          ? headingBase[activeCategory] || 'Menu'
+          : `${activeStudentCanteen} • ${headingBase[activeCategory] || 'Menu'}`;
+
+      if (!filteredItems.length) {
+        menuGrid.innerHTML = `<div class="empty-state"><p>No items match the selected filters.</p></div>`;
+        return;
+      }
+
+      menuGrid.innerHTML = filteredItems.map(buildMenuCard).join('');
+    }
+
+    function renderStudentCanteenFilters() {
+      const wrap = document.getElementById('studentCanteenFilters');
+      if (!wrap) return;
+
+      wrap.innerHTML = CANTEENS.map(canteen => `
+        <button class="canteen-pill ${activeStudentCanteen === canteen ? 'active' : ''}" type="button"
+          onclick="filterMenuByCanteen('${canteen.replace(/'/g, "\\'")}')">
+          ${canteen}
+        </button>
+      `).join('');
+    }
+
+    function renderAdminCanteenFilters() {
+      const wrap = document.getElementById('adminCanteenFilters');
+      if (!wrap) return;
+
+      wrap.innerHTML = CANTEENS.map(canteen => `
+        <button class="canteen-pill ${activeAdminCanteen === canteen ? 'active' : ''}" type="button"
+          onclick="filterAdminByCanteen('${canteen.replace(/'/g, "\\'")}')">
+          ${canteen}
+        </button>
+      `).join('');
+    }
+
+    function validateOrderBeforeSubmit() {
+      const pickupSlot = document.getElementById('pickupSlot').value;
+
+      if (!cart.length) {
+        showToast('Cannot place order. Your cart is empty.');
+        return false;
+      }
+
+      if (!pickupSlot) {
+        showToast('Please select a pickup slot before placing your order.');
+        return false;
+      }
+
+      for (const cartItem of cart) {
+        const menuItem = getMenuItemById(cartItem.id);
+        if (!menuItem || menuItem.stock < cartItem.quantity) {
+          showToast(`Insufficient stock for ${cartItem.name}`);
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function getOrderCanteens(items) {
+      return [...new Set(items.map(item => item.canteen))];
+    }
+
+    function buildOrderObject() {
+      const now = new Date();
+      const pickupSlot = document.getElementById('pickupSlot').value;
+      const createdAt = now.toISOString();
+      const countdownEndTime = new Date(now.getTime() + ORDER_PREP_MINUTES * 60 * 1000).toISOString();
+      const subtotal = getCartSubtotal();
+      const discount = getCouponDiscount(subtotal);
+      const serviceFee = getServiceFee();
+      const finalTotal = getFinalCartTotal();
+
+      return {
+        orderId: generateOrderId(),
+        createdAt,
+        readableDateTime: formatDateTime(createdAt),
+        pickupSlot,
+        items: cart.map(item => ({ ...item })),
+        subtotal,
+        discount,
+        serviceFee,
+        totalAmount: finalTotal,
+        totalItems: getCartItemCount(),
+        status: 'Preparing',
+        countdownEndTime,
+        customerType: 'Student',
+        couponCode: appliedCoupon || '',
+        canteens: getOrderCanteens(cart)
+      };
+    }
+
+    function generateQRCode(orderId, targetId) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      target.innerHTML = '';
+      new QRCode(target, {
+        text: orderId,
+        width: 132,
+        height: 132
+      });
+    }
+
+    function showOrderSuccess(order) {
+      const card = document.getElementById('orderSuccessCard');
+      card.classList.add('show');
+      card.innerHTML = `
+        <strong style="color: var(--success);">✅ Order Confirmed</strong>
+        <div><strong>Order ID:</strong> ${order.orderId}</div>
+        <div><strong>Pickup Slot:</strong> ${order.pickupSlot}</div>
+        <div><strong>Subtotal:</strong> ${formatCurrency(order.subtotal)}</div>
+        <div><strong>Discount:</strong> - ${formatCurrency(order.discount)}</div>
+        <div><strong>Final Total:</strong> ${formatCurrency(order.totalAmount)}</div>
+        <div><strong>Coupon:</strong> ${order.couponCode || 'No coupon used'}</div>
+        <div><strong>Canteens:</strong> ${order.canteens.join(', ')}</div>
+        <div><strong>Placed At:</strong> ${order.readableDateTime}</div>
+        <div class="qr-box" id="latestOrderQr"></div>
+      `;
+      generateQRCode(order.orderId, 'latestOrderQr');
+    }
+
+    function placeOrder() {
+      if (!validateOrderBeforeSubmit()) return;
+
+      const order = buildOrderObject();
+      orders.unshift(order);
+      orderHistory.unshift({ ...order });
+
+      order.items.forEach(item => {
+        updateStock(item.id, item.quantity);
+        increasePopularity(item.id, item.quantity);
+      });
+
+      cart = [];
+      appliedCoupon = null;
+      document.getElementById('pickupSlot').value = '';
+      document.getElementById('couponCode').value = '';
+
+      persistAll();
+      renderAll();
+      startOrderCountdown();
+      showOrderSuccess(order);
+      showToast(`Order placed successfully: ${order.orderId}`);
+    }
+
+    function sortOrdersByTimestamp(orderList) {
+      return [...orderList].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    function formatRemainingTime(endTime) {
+      const diff = new Date(endTime).getTime() - Date.now();
+      if (diff <= 0) return '00:00';
+      const totalSeconds = Math.floor(diff / 1000);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      return `${minutes}:${seconds}`;
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      orders = orders.map(order => order.orderId === orderId ? { ...order, status: newStatus } : order);
+      orderHistory = orderHistory.map(order => order.orderId === orderId ? { ...order, status: newStatus } : order);
+      persistAll();
+      renderActiveOrders();
+      renderOrdersDashboard();
+      renderSalesSummary();
+      animateOrderStatus(orderId);
+      showToast(`Order ${orderId} marked as ${newStatus}`);
+    }
+
+    function completeOrderByScan(orderIdFromButton = null) {
+      const manualInput = document.getElementById('scanOrderIdInput');
+      const orderId = orderIdFromButton || (manualInput ? manualInput.value.trim() : '');
+
+      if (!orderId) {
+        showToast('Enter an order ID to simulate QR scan');
+        return;
+      }
+
+      const order = orders.find(item => item.orderId === orderId);
+      if (!order) {
+        showToast('Order ID not found');
+        return;
+      }
+
+      updateOrderStatus(orderId, 'Completed');
+      if (manualInput) manualInput.value = '';
+      showToast(`QR verified. ${orderId} completed.`);
+    }
+
+    function startOrderCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      countdownInterval = setInterval(() => {
+        let anyChange = false;
+
+        orders = orders.map(order => {
+          if (order.status === 'Preparing' && new Date(order.countdownEndTime).getTime() <= Date.now()) {
+            anyChange = true;
+            return { ...order, status: 'Ready' };
+          }
+          return order;
+        });
+
+        if (anyChange) {
+          orderHistory = orderHistory.map(historyOrder => {
+            const matchingOrder = orders.find(order => order.orderId === historyOrder.orderId);
+            return matchingOrder ? { ...historyOrder, status: matchingOrder.status } : historyOrder;
+          });
+          persistAll();
+        }
+
+        renderActiveOrders();
+        renderOrdersDashboard();
+      }, 1000);
+    }
+
+    function getOrderBadgeClass(status) {
+      const map = {
+        Preparing: 'preparing',
+        Ready: 'ready',
+        Completed: 'completed'
+      };
+      return map[status] || 'available';
+    }
+
+    function renderActiveOrders() {
+      const grid = document.getElementById('activeOrdersGrid');
+      if (!grid) return;
+
+      const sortedOrders = sortOrdersByTimestamp(orders);
+
+      if (!sortedOrders.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <p>No orders yet.</p>
+            <p class="muted" style="margin-top: 6px;">Placed orders will appear here with their live status.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = sortedOrders.map(order => {
+        const isPreparing = order.status === 'Preparing';
+        const remaining = formatRemainingTime(order.countdownEndTime);
+        const countdownClass = remaining === '00:00' || !isPreparing ? 'countdown done' : 'countdown';
+
+        return `
+          <div class="order-card" data-order-card="${order.orderId}">
+            <div class="order-card-header">
+              <div>
+                <div class="order-id">${order.orderId}</div>
+                <div class="order-time">${order.readableDateTime}</div>
+              </div>
+              <span class="badge ${getOrderBadgeClass(order.status)}">${order.status}</span>
+            </div>
+
+            <div class="order-items-list">${order.items.map(item => `${item.name} × ${item.quantity}`).join(', ')}</div>
+
+            <div class="order-meta-grid">
+              <div><strong>Pickup:</strong> ${order.pickupSlot}</div>
+              <div><strong>Canteens:</strong> ${order.canteens.join(', ')}</div>
+              <div><strong>Coupon:</strong> ${order.couponCode || 'No coupon'}</div>
+              <div><strong>Total Amount:</strong> ${formatCurrency(order.totalAmount)}</div>
+              <div><strong>Countdown:</strong> <span class="${countdownClass}">${isPreparing ? remaining : order.status === 'Ready' ? 'Ready for pickup' : 'Completed'}</span></div>
+            </div>
+
+            <div class="qr-box" id="studentQr-${order.orderId.replace(/[^a-zA-Z0-9]/g, '')}"></div>
+          </div>
+        `;
+      }).join('');
+
+      sortedOrders.forEach(order => {
+        generateQRCode(order.orderId, `studentQr-${order.orderId.replace(/[^a-zA-Z0-9]/g, '')}`);
+      });
+    }
+
+    function getFilteredAdminMenuItems() {
+      return menu.filter(item => activeAdminCanteen === 'All Canteens' ? true : item.canteen === activeAdminCanteen);
+    }
+
+    function sortMenuForAdmin(menuItems) {
+      return [...menuItems].sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function validateMenuFormInput(values) {
+      if (!values.name.trim()) return showToast('Item name is required.'), false;
+      if (!values.price || Number(values.price) <= 0) return showToast('Valid price required.'), false;
+      if (!values.category) return showToast('Select category.'), false;
+      if (!values.vegOrNonVeg) return showToast('Select food type.'), false;
+      if (!values.canteen) return showToast('Select canteen.'), false;
+      if (Number(values.stock) < 0) return showToast('Stock cannot be negative.'), false;
+      if (!values.image.trim()) return showToast('Image URL required.'), false;
+      if (!values.description.trim()) return showToast('Description required.'), false;
+      return true;
+    }
+
+    function getAdminFormValues() {
+      return {
+        id: document.getElementById('editItemId').value,
+        name: document.getElementById('itemName').value.trim(),
+        price: Number(document.getElementById('itemPrice').value),
+        category: document.getElementById('itemCategory').value,
+        vegOrNonVeg: document.getElementById('itemType').value,
+        canteen: document.getElementById('itemCanteen').value,
+        stock: Number(document.getElementById('itemStock').value),
+        image: document.getElementById('itemImage').value.trim(),
+        description: document.getElementById('itemDescription').value.trim(),
+        isSpecial: document.getElementById('itemSpecial').value === 'true',
+        available: document.getElementById('itemAvailable').value === 'true'
+      };
+    }
+
+    function resetAdminForm() {
+      document.getElementById('adminMenuForm').reset();
+      document.getElementById('editItemId').value = '';
+      document.getElementById('adminFormTitle').textContent = 'Add Menu Item';
+      populateCanteenSelect();
+      document.getElementById('itemStock').value = '10';
+    }
+
+    function populateCanteenSelect() {
+      const select = document.getElementById('itemCanteen');
+      if (!select) return;
+      select.innerHTML = CANTEENS.filter(item => item !== 'All Canteens')
+        .map(canteen => `<option value="${canteen}">${canteen}</option>`)
+        .join('');
+    }
+
+    function addMenuItem() {
+      const values = getAdminFormValues();
+      if (!validateMenuFormInput(values)) return;
+
+      const newItem = {
+        ...values,
+        id: generateUniqueIdNumber(menu),
+        orderCount: 0,
+        available: values.stock > 0 ? values.available : false
+      };
+
+      menu.push(newItem);
+      persistAll();
+      renderAll();
+      resetAdminForm();
+      showToast(`${newItem.name} added to menu`);
+    }
+
+    function editMenuItem(itemId) {
+      const item = getMenuItemById(itemId);
+      if (!item) return;
+
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('itemName').value = item.name;
+      document.getElementById('itemPrice').value = item.price;
+      document.getElementById('itemCategory').value = item.category;
+      document.getElementById('itemType').value = item.vegOrNonVeg;
+      document.getElementById('itemCanteen').value = item.canteen;
+      document.getElementById('itemStock').value = item.stock;
+      document.getElementById('itemImage').value = item.image;
+      document.getElementById('itemDescription').value = item.description;
+      document.getElementById('itemSpecial').value = String(item.isSpecial);
+      document.getElementById('itemAvailable').value = String(item.available);
+      document.getElementById('adminFormTitle').textContent = `Edit Menu Item: ${item.name}`;
+      document.getElementById('adminMenuSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function updateExistingMenuItem() {
+      const values = getAdminFormValues();
+      if (!validateMenuFormInput(values)) return;
+
+      menu = menu.map(item => {
+        if (Number(item.id) === Number(values.id)) {
+          return {
+            ...item,
+            name: values.name,
+            price: values.price,
+            category: values.category,
+            vegOrNonVeg: values.vegOrNonVeg,
+            canteen: values.canteen,
+            stock: values.stock,
+            image: values.image,
+            description: values.description,
+            isSpecial: values.isSpecial,
+            available: values.stock > 0 ? values.available : false
+          };
+        }
+        return item;
+      });
+
+      cart = cart.filter(cartItem => {
+        const menuItem = getMenuItemById(cartItem.id);
+        return menuItem && menuItem.stock > 0;
+      });
+
+      persistAll();
+      renderAll();
+      resetAdminForm();
+      showToast('Menu item updated successfully');
+    }
+
+    function deleteMenuItem(itemId) {
+      const item = getMenuItemById(itemId);
+      if (!item) return;
+      menu = menu.filter(menuItem => Number(menuItem.id) !== Number(itemId));
+      cart = cart.filter(cartItem => Number(cartItem.id) !== Number(itemId));
+      persistAll();
+      renderAll();
+      showToast(`${item.name} deleted from menu`);
+    }
+
+    function toggleAvailability(itemId) {
+      menu = menu.map(item => {
+        if (Number(item.id) === Number(itemId)) {
+          return { ...item, available: item.stock > 0 ? !item.available : false };
+        }
+        return item;
+      });
+      persistAll();
+      renderAll();
+      showToast('Availability updated');
+    }
+
+    function renderAdminMenuTable() {
+      const tbody = document.getElementById('adminMenuTableBody');
+      if (!tbody) return;
+
+      const items = sortMenuForAdmin(getFilteredAdminMenuItems());
+
+      if (!items.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10">
+              <div class="empty-state">No menu items found for this canteen.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => {
+        const stockStatus = getStockStatus(item);
+        return `
+          <tr>
+            <td>${getSafeImageMarkup(item, 'mini-thumb')}</td>
+            <td><strong>${item.name}</strong><br><span class="muted">${item.description}</span></td>
+            <td>${item.canteen}</td>
+            <td>${getCategoryLabel(item.category)}</td>
+            <td>${item.vegOrNonVeg === 'veg' ? 'Veg' : 'Non-Veg'}</td>
+            <td>${formatCurrency(item.price)}</td>
+            <td>${item.stock}</td>
+            <td><span class="badge ${stockStatus.className}">${stockStatus.label}</span></td>
+            <td>${item.isSpecial ? 'Yes' : 'No'}</td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="secondary-btn small" onclick="editMenuItem(${item.id})">Edit</button>
+                <button type="button" class="ghost-btn small" onclick="toggleAvailability(${item.id})">
+                  ${item.available ? 'Disable' : 'Enable'}
+                </button>
+                <button type="button" class="danger-btn small" onclick="deleteMenuItem(${item.id})">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterOrdersByAdminCanteen(orderList) {
+      return orderList.filter(order => {
+        if (activeAdminCanteen === 'All Canteens') return true;
+        return order.items.some(item => item.canteen === activeAdminCanteen);
+      });
+    }
+
+    function renderOrdersDashboard() {
+      const activeDashboardGrid = document.getElementById('activeDashboardGrid');
+      const readyDashboardGrid = document.getElementById('readyDashboardGrid');
+      const completedDashboardGrid = document.getElementById('completedDashboardGrid');
+      if (!activeDashboardGrid || !readyDashboardGrid || !completedDashboardGrid) return;
+
+      const relevantOrders = filterOrdersByAdminCanteen(sortOrdersByTimestamp(orders));
+      const preparingOrders = relevantOrders.filter(order => order.status === 'Preparing');
+      const readyOrders = relevantOrders.filter(order => order.status === 'Ready');
+      const completedOrders = relevantOrders.filter(order => order.status === 'Completed');
+
+      activeDashboardGrid.innerHTML = preparingOrders.length ? preparingOrders.map(order => `
+        <div class="dashboard-card" data-order-card="${order.orderId}">
+          <div class="dashboard-card-header">
+            <div>
+              <div class="order-id">${order.orderId}</div>
+              <div class="order-time">${order.readableDateTime}</div>
+            </div>
+            <span class="badge preparing">${order.status}</span>
+          </div>
+
+          <div class="order-items-list">${order.items.map(item => `${item.name} × ${item.quantity}`).join(', ')}</div>
+
+          <div class="order-meta-grid">
+            <div><strong>Pickup Slot:</strong> ${order.pickupSlot}</div>
+            <div><strong>Canteens:</strong> ${order.canteens.join(', ')}</div>
+            <div><strong>Total Amount:</strong> ${formatCurrency(order.totalAmount)}</div>
+            <div><strong>Countdown:</strong> <span class="countdown">${formatRemainingTime(order.countdownEndTime)}</span></div>
+          </div>
+
+          <div class="status-actions">
+            <button type="button" class="primary-btn small" onclick="updateOrderStatus('${order.orderId}', 'Ready')">Mark Ready</button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state">No preparing orders.</div>`;
+
+      readyDashboardGrid.innerHTML = readyOrders.length ? readyOrders.map(order => `
+        <div class="dashboard-card" data-order-card="${order.orderId}">
+          <div class="dashboard-card-header">
+            <div>
+              <div class="order-id">${order.orderId}</div>
+              <div class="order-time">${order.readableDateTime}</div>
+            </div>
+            <span class="badge ready">${order.status}</span>
+          </div>
+
+          <div class="order-items-list">${order.items.map(item => `${item.name} × ${item.quantity}`).join(', ')}</div>
+
+          <div class="order-meta-grid">
+            <div><strong>Pickup Slot:</strong> ${order.pickupSlot}</div>
+            <div><strong>Total Amount:</strong> ${formatCurrency(order.totalAmount)}</div>
+            <div><strong>Coupon:</strong> ${order.couponCode || 'No coupon'}</div>
+            <div><strong>Status:</strong> Ready for pickup</div>
+          </div>
+
+          <div class="status-actions">
+            <button type="button" class="scan-btn small" onclick="completeOrderByScan('${order.orderId}')">Complete via QR</button>
+            <button type="button" class="secondary-btn small" onclick="updateOrderStatus('${order.orderId}', 'Preparing')">Move Back</button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state">No ready orders yet.</div>`;
+
+      completedDashboardGrid.innerHTML = completedOrders.length ? completedOrders.map(order => `
+        <div class="dashboard-card" data-order-card="${order.orderId}">
+          <div class="dashboard-card-header">
+            <div>
+              <div class="order-id">${order.orderId}</div>
+              <div class="order-time">${order.readableDateTime}</div>
+            </div>
+            <span class="badge completed">${order.status}</span>
+          </div>
+
+          <div class="order-items-list">${order.items.map(item => `${item.name} × ${item.quantity}`).join(', ')}</div>
+
+          <div class="order-meta-grid">
+            <div><strong>Pickup Slot:</strong> ${order.pickupSlot}</div>
+            <div><strong>Total Amount:</strong> ${formatCurrency(order.totalAmount)}</div>
+            <div><strong>Verified:</strong> QR pickup completed</div>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state">No completed orders yet.</div>`;
+    }
+
+    function calculateTotalRevenue() {
+      const relevantOrders = activeAdminCanteen === 'All Canteens'
+        ? orderHistory
+        : orderHistory.filter(order => order.items.some(item => item.canteen === activeAdminCanteen));
+
+      return relevantOrders.reduce((sum, order) => sum + Number(order.totalAmount || 0), 0);
+    }
+
+    function calculateOrderCount() {
+      return (activeAdminCanteen === 'All Canteens'
+        ? orderHistory
+        : orderHistory.filter(order => order.items.some(item => item.canteen === activeAdminCanteen))).length;
+    }
+
+    function calculateItemsSold() {
+      const relevantOrders = activeAdminCanteen === 'All Canteens'
+        ? orderHistory
+        : orderHistory.filter(order => order.items.some(item => item.canteen === activeAdminCanteen));
+
+      return relevantOrders.reduce((sum, order) => {
+        return sum + order.items.reduce((inner, item) => {
+          if (activeAdminCanteen === 'All Canteens' || item.canteen === activeAdminCanteen) {
+            return inner + Number(item.quantity || 0);
+          }
+          return inner;
+        }, 0);
+      }, 0);
+    }
+
+    function calculateTodaySales() {
+      const today = new Date().toDateString();
+      const relevantOrders = (activeAdminCanteen === 'All Canteens'
+        ? orderHistory
+        : orderHistory.filter(order => order.items.some(item => item.canteen === activeAdminCanteen)))
+        .filter(order => new Date(order.createdAt).toDateString() === today);
+
+      return {
+        revenue: relevantOrders.reduce((sum, order) => sum + Number(order.totalAmount || 0), 0),
+        count: relevantOrders.length
+      };
+    }
+
+    function calculateAverageOrderValue() {
+      const orderCount = calculateOrderCount();
+      return orderCount ? calculateTotalRevenue() / orderCount : 0;
+    }
+
+    function calculateStatusCounts() {
+      const relevantOrders = filterOrdersByAdminCanteen(orders);
+      return {
+        preparing: relevantOrders.filter(order => order.status === 'Preparing').length,
+        ready: relevantOrders.filter(order => order.status === 'Ready').length,
+        completed: relevantOrders.filter(order => order.status === 'Completed').length
+      };
+    }
+
+    function calculateLowStockItemsCount() {
+      return getFilteredAdminMenuItems().filter(item => item.stock > 0 && item.stock <= LOW_STOCK_THRESHOLD).length;
+    }
+
+    function renderSalesSummary() {
+      const salesSummaryGrid = document.getElementById('salesSummaryGrid');
+      if (!salesSummaryGrid) return;
+
+      const totalRevenue = calculateTotalRevenue();
+      const totalOrders = calculateOrderCount();
+      const totalItemsSold = calculateItemsSold();
+      const averageOrderValue = calculateAverageOrderValue();
+      const todaySales = calculateTodaySales();
+      const statusCounts = calculateStatusCounts();
+      const lowStockCount = calculateLowStockItemsCount();
+
+      salesSummaryGrid.innerHTML = `
+        <div class="metric-card">
+          <h3>Total Revenue</h3>
+          <p>${formatCurrency(totalRevenue)}</p>
+          <div class="sub-metric">${activeAdminCanteen}</div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Total Orders</h3>
+          <p>${totalOrders}</p>
+          <div class="sub-metric">Order history count</div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Total Items Sold</h3>
+          <p>${totalItemsSold}</p>
+          <div class="sub-metric">Across all orders</div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Average Order Value</h3>
+          <p>${formatCurrency(averageOrderValue)}</p>
+          <div class="sub-metric">Revenue / total orders</div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Today's Sales</h3>
+          <p>${formatCurrency(todaySales.revenue)}</p>
+          <div class="sub-metric">${todaySales.count} orders today</div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Status Split</h3>
+          <p>${statusCounts.preparing}/${statusCounts.ready}/${statusCounts.completed}</p>
+          <div class="sub-metric">Preparing / Ready / Completed</div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Low Stock Items</h3>
+          <p>${lowStockCount}</p>
+          <div class="sub-metric">Need refill soon</div>
+        </div>
+      `;
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const expected = LOGIN_CREDENTIALS[currentLoginRole];
+
+      if (username === expected.username && password === expected.password) {
+        saveSession(currentLoginRole);
+        if (currentLoginRole === 'student') {
+          goToScreen('studentScreen');
+          renderAll();
+        } else {
+          goToScreen('adminScreen');
+          renderAll();
+        }
+        showToast(`${currentLoginRole === 'student' ? 'Student' : 'Admin'} login successful`);
+      } else {
+        showToast('Invalid login credentials');
+      }
+    }
+
+    function restoreSession() {
+      const session = loadFromStorage(STORAGE_KEYS.session, null);
+      if (!session || !session.role) {
+        goToScreen('welcomeScreen');
+        return;
+      }
+
+      if (session.role === 'student') {
+        goToScreen('studentScreen');
+      } else {
+        goToScreen('adminScreen');
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('loginForm').addEventListener('submit', handleLoginSubmit);
+      document.getElementById('placeOrderBtn').addEventListener('click', placeOrder);
+
+      document.getElementById('adminMenuForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const editId = document.getElementById('editItemId').value;
+        if (editId) {
+          updateExistingMenuItem();
+        } else {
+          addMenuItem();
+        }
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', resetAdminForm);
+
+      document.querySelectorAll('#catFilters .filter-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('#catFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          activeCategory = button.dataset.cat;
+          renderMenu();
+        });
+      });
+
+      document.querySelectorAll('#dietFilters .diet-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('#dietFilters .diet-btn').forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          activeDiet = button.dataset.diet;
+          renderMenu();
+        });
+      });
+    }
+
+    function renderAll() {
+      syncMenuAvailability();
+      renderStudentCanteenFilters();
+      renderAdminCanteenFilters();
+      renderSpecials();
+      renderPopularItems();
+      renderMenu();
+      renderCart();
+      renderActiveOrders();
+      renderAdminMenuTable();
+      renderOrdersDashboard();
+      renderSalesSummary();
+    }
+
+    function init() {
+      initializeAppData();
+      populateCanteenSelect();
+      resetAdminForm();
+      bindEvents();
+      renderAll();
+      restoreSession();
+      startOrderCountdown();
+    }
+
+    init();
+  </script>
+</body>
+</html>
